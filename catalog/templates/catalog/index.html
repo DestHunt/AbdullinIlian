@@ -1,0 +1,71 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Каталог снаряжения — Тропа</title>
+    <link rel="icon" href="{% static 'catalog/app.ico' %}">
+    <link rel="stylesheet" href="{% static 'catalog/catalog.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container site-header-inner">
+            <img class="brand" src="{% static 'catalog/logo.png' %}" width="159" height="55" alt="Тропа">
+            <span class="brand-description">Туристическое снаряжение</span>
+        </div>
+    </header>
+    <main class="container">
+        <div class="catalog-heading">
+            <div>
+                <h1>Каталог снаряжения</h1>
+                {% if products %}<p class="catalog-count">Товаров в каталоге: {{ products|length }}</p>{% endif %}
+            </div>
+            {% if reference_date %}
+                <div class="pricing-note">
+                    <strong>Скидка 25%</strong> на товары, которые не заказывали в предыдущем месяце.
+                    <span>Дата расчёта <time datetime="{{ reference_date|date:'Y-m-d' }}">{{ reference_date|date:'d.m.Y' }}</time></span>
+                </div>
+            {% endif %}
+        </div>
+        {% if database_error %}
+            <section class="catalog-notice" role="alert">
+                <h2>Каталог временно недоступен</h2>
+                <p>Проверьте, что файл базы данных доступен, и обновите страницу.</p>
+            </section>
+        {% else %}
+            <ul class="catalog-list" aria-label="Товары">
+                {% for product in products %}
+                    <li>
+                        <article class="product{% if product.low_stock %} product-low-stock{% endif %}" data-sku="{{ product.sku }}">
+                            <div class="product-picture">
+                                <img src="{% static product.image_path %}" alt="{{ product.name }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                            </div>
+                            <div class="product-info">
+                                <p class="product-supplier">{{ product.supplier }} <span>{{ product.sku }}</span></p>
+                                <h2>{{ product.name }}</h2>
+                                <dl class="product-details">
+                                    <dt>Категория</dt><dd>{{ product.category }}</dd>
+                                    <dt>Состав</dt><dd>{{ product.materials }}</dd>
+                                    <dt>Количество</dt><dd class="product-stock">{{ product.availability }} ({{ product.quantity }} шт.)</dd>
+                                </dl>
+                            </div>
+                            <div class="product-pricing">
+                                <div class="product-price">{{ product.price }}</div>
+                                {% if product.discounted %}
+                                    <div class="product-discount">
+                                        <s aria-label="Цена до скидки {{ product.base_price }}">{{ product.base_price }}</s>
+                                        <span>−25%</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    </li>
+                {% empty %}
+                    <li class="catalog-notice">В каталоге пока нет товаров.</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </main>
+</body>
+</html>
